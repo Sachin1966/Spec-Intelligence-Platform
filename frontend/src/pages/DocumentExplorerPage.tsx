@@ -61,7 +61,7 @@ export function DocumentExplorerPage() {
                 {pageData.image_path && (
                   <img
                     className="page-preview"
-                    src={`/api/documents/${encodeURIComponent(selectedDoc.doc_id)}/pages/${page}/image`}
+                    src={api.pageImageUrl(selectedDoc.doc_id, page)}
                     alt={`${selectedDoc.doc_id} page ${page}`}
                   />
                 )}

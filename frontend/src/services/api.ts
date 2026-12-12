@@ -28,6 +28,8 @@ export const api = {
   listDocuments: () => jsonFetch<{ documents: DocumentRecord[]; total: number }>("/api/documents"),
   getDocumentPage: (docId: string, page: number) =>
     jsonFetch<DocumentPageResponse>(`/api/documents/${encodeURIComponent(docId)}/pages/${page}`),
+  pageImageUrl: (docId: string, page: number) =>
+    `${API_BASE}/api/documents/${encodeURIComponent(docId)}/pages/${page}/image`,
   uploadDocuments: (files: FileList) => {
     const fd = new FormData();
     Array.from(files).forEach((f) => fd.append("files", f));
