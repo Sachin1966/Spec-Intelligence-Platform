@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,https://spec-intelligence-platform.netlify.app"
 
     data_dir: Path = Field(default=PROJECT_ROOT / "data")
     database_url: str = f"sqlite:///{(PROJECT_ROOT / 'data' / 'spec_intelligence.db').as_posix()}"
