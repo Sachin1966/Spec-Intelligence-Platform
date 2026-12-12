@@ -1,32 +1,29 @@
-# Core API & Validation
+# Core API, Validation & Persistence
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
 pydantic==2.10.3
 pydantic-settings==2.6.1
-python-multipart==0.0.20
+python-multipart==0.0.19
 SQLAlchemy==2.0.36
 httpx==0.28.1
 sse-starlette==3.2.0
 
-# Document Processing & OCR
+# Document Processing & OCR (WS1)
 pymupdf==1.28.2
-pytesseract==0.3.13
 opencv-python==4.12.0.88
-Pillow>=10.4.0
+pytesseract==0.3.13
 
-# Embeddings, Retrieval & Reranking
-sentence-transformers==5.1.2
+# Embeddings, Vector/Keyword Retrieval & Reranking (WS2)
 faiss-cpu==1.13.2
 rank-bm25==0.2.2
-numpy>=1.26.0
+numpy==2.2.6
+sentence-transformers==5.1.2
 
-# Knowledge Graph
+# Knowledge Graph (WS3)
 networkx==3.4.2
 
-# Agentic AI & LLM Clients
-langgraph==0.2.60
+# Optional Hosted LLM Client (Ollama uses httpx directly)
 openai==1.58.1
 
 # Testing
 pytest==9.0.2
-pytest-asyncio>=0.24.0
