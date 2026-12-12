@@ -1,5 +1,7 @@
 # Spec Intelligence — Multimodal Engineering Specification Intelligence System
 
+**Live App:** https://spec-intelligence-platform.netlify.app
+
 An evidence-grounded, multimodal Document AI, Knowledge Graph, and Agentic RAG platform for complex engineering specifications (USB Power Delivery, USB PD CTS, USB Type-C, Type-C Functional Test, Shared Capacity Charger CTS, USB4, and Tech 2).
 
 ## Key Capabilities
