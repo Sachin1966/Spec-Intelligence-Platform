@@ -30,6 +30,7 @@ env/
 
 # Licensed specification corpus & generated artifacts (NEVER commit PDFs or bulk extracted text)
 files/
+docs/Spec_Intelligence_Deep_Dive_Modules_Guide.pdf
 data/raw/*
 data/processed/*
 data/page_images/*
