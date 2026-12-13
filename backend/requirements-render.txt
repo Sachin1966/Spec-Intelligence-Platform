@@ -1,0 +1,16 @@
+# Lightweight production requirements for Render (prebuilt wheels, no torch/CUDA bloat)
+fastapi>=0.115.5
+uvicorn[standard]>=0.32.1
+pydantic>=2.11.0
+pydantic-settings>=2.6.1
+python-multipart>=0.0.19
+SQLAlchemy>=2.0.36
+httpx>=0.28.1
+sse-starlette>=2.1.0
+pymupdf>=1.25.0
+opencv-python-headless>=4.10.0
+faiss-cpu>=1.9.0
+rank-bm25>=0.2.2
+numpy>=2.0.0
+networkx>=3.4.0
+openai>=1.58.1
