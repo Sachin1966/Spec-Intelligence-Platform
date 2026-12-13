@@ -36,6 +36,7 @@ class OllamaLLMClient(BaseLLMClient):
     def __init__(self, base_url: str, model: str) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
+        self._fallback = GroundedSynthesizerLLM()
 
     def generate(self, system_prompt: str, user_prompt: str) -> Tuple[str, int]:
         payload = {
@@ -45,15 +46,18 @@ class OllamaLLMClient(BaseLLMClient):
                 {"role": "user", "content": user_prompt},
             ],
             "stream": False,
-            "options": {"temperature": 0.0},
+            "options": {"temperature": 0.0, "num_ctx": 2048},
         }
-        with httpx.Client(timeout=90.0) as client:
-            resp = client.post(f"{self.base_url}/api/chat", json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-        text = data.get("message", {}).get("content", "")
-        tokens = int(data.get("eval_count", 0)) + int(data.get("prompt_eval_count", 0))
-        return text, tokens
+        try:
+            with httpx.Client(timeout=90.0) as client:
+                resp = client.post(f"{self.base_url}/api/chat", json=payload)
+                resp.raise_for_status()
+                data = resp.json()
+            text = data.get("message", {}).get("content", "")
+            tokens = int(data.get("eval_count", 0)) + int(data.get("prompt_eval_count", 0))
+            return text, tokens
+        except Exception:
+            return self._fallback.generate(system_prompt, user_prompt)
 
 
 class OpenAICompatibleLLMClient(BaseLLMClient):
