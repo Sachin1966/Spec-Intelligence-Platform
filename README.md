@@ -28,12 +28,19 @@ uvicorn app.main:app --reload --port 8000
 API docs: `http://localhost:8000/docs` · Health: `GET /api/health`
 
 ### 3. Run Frontend Console
+**Deployed Frontend (Netlify):** https://spec-intelligence-platform.netlify.app
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
 Open `http://localhost:5173`.
+
+### 4. Why the Backend Runs Locally (Live Demo Architecture)
+The React frontend is deployed on **Netlify**, while the Python FastAPI backend is intentionally run locally during live demos rather than on a free cloud tier:
+- **Licensed Corpus Privacy:** The 6 USB-IF specifications (`2,206` pages) are licensed documents and must not be committed to public repositories or uploaded to shared free cloud storage.
+- **Local Compute & Memory:** The full pipeline runs **Ollama (`llama3.2:latest`)** locally alongside **55,397** FAISS/BM25 chunks, **2,206** rendered page images, and a **90.5 MB** NetworkX Knowledge Graph (`4,532` nodes, `93,930` edges), which exceed 512 MB free-tier cloud container limits.
+- **Live Demo Setup:** During live interviews/demos, the local backend (`uvicorn app.main:app --port 8000`) is connected via Cloudflare Tunnel or presented directly on `http://localhost:5173`.
 
 ### 4. CLI Pipeline
 ```powershell
