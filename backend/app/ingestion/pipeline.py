@@ -208,11 +208,16 @@ def run_ingestion_job(
                 db.commit()
 
     duration = round(time.perf_counter() - t0, 3)
+    chunks_created = 0
+    if total_elements > 0:
+        chunks_created = _rebuild_indexes_and_graph(db, settings)
+
     job_orm.total_pages = total_pages
     job_orm.processed_pages = processed_pages
     job_orm.elements_extracted = total_elements
     job_orm.tables_extracted = total_tables
     job_orm.figures_extracted = total_figures
+    job_orm.chunks_created = chunks_created
     job_orm.errors_json = json.dumps(errors)
     job_orm.completed_at = datetime.now(timezone.utc)
     job_orm.duration_seconds = duration
@@ -234,3 +239,62 @@ def run_ingestion_job(
         completed_at=job_orm.completed_at,
         duration_seconds=job_orm.duration_seconds,
     )
+
+
+def _rebuild_indexes_and_graph(db: Session, settings: Settings) -> int:
+    """Rebuild FAISS, BM25, visual indexes, and Knowledge Graph after ingestion and clear API caches."""
+    from sqlalchemy import select
+
+    from app.knowledge_graph.extractor import KnowledgeGraphExtractor
+    from app.knowledge_graph.graph_store import NetworkXGraphStore
+    from app.multimodal.visual_retrieval import VisualPageIndex
+    from app.retrieval.chunker import build_hierarchical_chunks, save_chunks_jsonl
+    from app.retrieval.hybrid import HybridRetriever
+    from app.schemas.elements import StructuredFigure
+
+    retriever = HybridRetriever(use_hashing_fallback=(settings.embedding_model == "hashing"))
+    vindex = VisualPageIndex()
+    extractor = KnowledgeGraphExtractor()
+    kg = NetworkXGraphStore()
+    total_chunks = 0
+
+    docs = db.scalars(select(DocumentORM)).all()
+    for doc in docs:
+        elem_path = settings.processed_dir / doc.doc_id / "elements.jsonl"
+        if not elem_path.exists():
+            continue
+        elems = read_elements_jsonl(elem_path)
+        chunks = build_hierarchical_chunks(elems)
+        save_chunks_jsonl(settings.chunks_dir / doc.doc_id / "chunks.jsonl", chunks)
+        retriever.index_chunks(chunks)
+        doc.chunk_count = len(chunks)
+        total_chunks += len(chunks)
+        vindex.index_document_pages(doc.doc_id, doc.document_revision, settings.page_images_dir)
+
+        fig_path = settings.processed_dir / doc.doc_id / "figures.jsonl"
+        figs: List[StructuredFigure] = []
+        if fig_path.exists():
+            figs = [StructuredFigure.model_validate_json(ln) for ln in fig_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        nodes, edges = extractor.extract_from_elements(elems, figs)
+        for n in nodes:
+            kg.add_node(n)
+        for e in edges:
+            kg.add_edge(e)
+
+    db.commit()
+    retriever.save(settings.indexes_dir)
+    vindex.save(settings.indexes_dir)
+    kg.flag_stale_references()
+    kg.save(settings.graph_dir)
+
+    # Invalidate in-memory API caches so new data is immediately queryable
+    try:
+        from app.api.assistant import _load_cached_deps
+        from app.api.graph import _load_store
+
+        _load_cached_deps.cache_clear()
+        _load_store.cache_clear()
+    except Exception:
+        pass
+
+    return total_chunks
