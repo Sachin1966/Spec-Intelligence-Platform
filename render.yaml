@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: spec-intelligence-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: APP_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://spec-intelligence-platform.netlify.app,http://localhost:5173
+      - key: DATA_DIR
+        value: /tmp/spec-intelligence-data
+      - key: DATABASE_URL
+        value: sqlite:////tmp/spec-intelligence-data/spec_intelligence.db
+      - key: EMBEDDING_MODEL
+        value: hashing
+      - key: RERANKER_MODEL
+        value: lexical
+      - key: LLM_PROVIDER
+        value: mock
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: ""
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
